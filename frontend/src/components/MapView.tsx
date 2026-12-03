@@ -1,6 +1,9 @@
 import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource, LngLatLike, Map as MlMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+// MapLibre v6 loads its worker from a separate file next to the library. Once Vite bundles the
+// library that relative path no longer exists, so ship the worker as an asset and point at it.
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import type { CheckResult, FeatureCollection, Status } from '../lib/types';
@@ -26,6 +29,8 @@ interface Props {
   /** Fly here whenever this object changes (e.g. after an address search). */
   focus?: { lon: number; lat: number } | null;
 }
+
+maplibregl.setWorkerUrl(workerUrl);
 
 const STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const NYC: LngLatLike = [-73.94, 40.70];

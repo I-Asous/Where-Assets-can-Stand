@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where Assets Can Stand: Exposure D demo</title>
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
-<script src="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/@turf/turf@7.5.1/turf.min.js"></script>
 <style>
   /* NYC DOT format, brutalist treatment (matches frontend/src/styles.css) */
@@ -101,7 +101,7 @@ let zones, marker;
 
 async function loadCounts() {
   const text = await (await fetch(DATA + 'counts/d_counts_by_borough.csv')).text();
-  const [header, ...rows] = text.trim().split('\n').map(l => l.split(','));
+  const [header, ...rows] = text.trim().split(/\r?\n/).map(l => l.split(',').map(c => c.trim()));
   const idx = k => header.indexOf(k);
   const tbody = document.querySelector('#counts tbody');
   const tot = [0, 0, 0, 0];
@@ -115,7 +115,8 @@ async function loadCounts() {
 
 function showResult(lngLat) {
   const pt = turf.point([lngLat.lng, lngLat.lat]);
-  const hit = zones.features.find(f => turf.booleanPointInPolygon(pt, f));
+  // Two sliver bodies are GeometryCollections in the release file; turf only tests (Multi)Polygons.
+  const hit = zones.features.find(f => /Polygon$/.test(f.geometry?.type ?? '') && turf.booleanPointInPolygon(pt, f));
   const el = document.getElementById('result');
   const coords = `${lngLat.lat.toFixed(5)}, ${lngLat.lng.toFixed(5)}`;
   if (hit) {
