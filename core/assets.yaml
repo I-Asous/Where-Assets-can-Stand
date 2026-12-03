@@ -1,0 +1,62 @@
+# Asset types and their rated wind-load capacity.
+#
+# TODO (DOT to supply): every value marked `placeholder: true` is an illustrative default,
+# NOT a manufacturer or DOT rating. Replace with the rated capacity from the asset's
+# specification sheet / structural calcs and set `placeholder: false`.
+#
+# Fields
+#   name            display name
+#   height_ft       top of asset above grade (sets Kz; ASCE 7 uses 15 ft minimum)
+#   risk_category   I-IV, NYC BC Table 1604.5 -> basic wind speed (Table 1609.3)
+#   kd              wind directionality factor (ASCE 7-16 Table 26.6-1; 0.85 for signs/solid structures)
+#   g               gust-effect factor (0.85 for rigid structures, ASCE 7-16 §26.11.1)
+#   cf              force coefficient (ASCE 7-16 Ch. 29; e.g. ~1.2-1.8 for solid freestanding signs)
+#   rating          one of:
+#                     {wind_speed_mph: 130, exposure: C}      rated for a design wind speed + exposure
+#                     {pressure_psf: 40, basis: ultimate|asd} rated for a design pressure
+#   placeholder     true until a real rating is entered
+
+assets:
+  bus_shelter:
+    name: Bus shelter
+    height_ft: 10
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.3
+    rating: {wind_speed_mph: 130, exposure: C}
+    placeholder: true
+    notes: Enclosed three-sided shelter with roof canopy.
+
+  bus_stop_pole:
+    name: Bus stop pole with mounted device
+    height_ft: 12
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.2
+    rating: {wind_speed_mph: 120, exposure: C}
+    placeholder: true
+    notes: Sign pole carrying a real-time arrival display or similar panel.
+
+  info_kiosk:
+    name: Information kiosk
+    height_ft: 10
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.4
+    rating: {pressure_psf: 35, basis: ultimate}
+    placeholder: true
+    notes: Freestanding solid panel kiosk.
+
+  wayfinding_sign:
+    name: Pedestrian wayfinding sign
+    height_ft: 9
+    risk_category: I
+    kd: 0.85
+    g: 0.85
+    cf: 1.3
+    rating: {pressure_psf: 18, basis: asd}
+    placeholder: true
+    notes: Double-sided map sign on a single post.
