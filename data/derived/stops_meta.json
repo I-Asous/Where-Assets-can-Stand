@@ -1,0 +1,14 @@
+{
+  "gtfs_feeds": [
+    "gtfs_b",
+    "gtfs_bx",
+    "gtfs_m",
+    "gtfs_q",
+    "gtfs_si",
+    "gtfs_busco"
+  ],
+  "gtfs_total_stops": 13465,
+  "gtfs_valid_from": "20261012",
+  "gtfs_valid_to": "20270102",
+  "built_at": "2026-12-03T13:22:22"
+}
