@@ -1,0 +1,9 @@
+# docker compose up --build   ->  http://localhost:8000
+services:
+  app:
+    build: .
+    ports: ["8000:8000"]
+    volumes:
+      # Optional: building-footprint layer built locally by `python -m pipeline buildings`
+      - ./pipeline/outputs/buildings:/app/pipeline/outputs/buildings:ro
+    restart: unless-stopped

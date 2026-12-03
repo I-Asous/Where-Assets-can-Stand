@@ -8,3 +8,4 @@ pipeline/outputs/
 node_modules/
 frontend/dist/
 *.qgz~
+*.tsbuildinfo
