@@ -1,0 +1,10 @@
+[project]
+name = "where-assets-can-stand"
+version = "0.1.0"
+description = "NYC wind exposure (Building Code §1609.4.3) map and asset wind-load screening tool"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["data: needs downloaded sources in pipeline/cache (run the pipeline once first)"]

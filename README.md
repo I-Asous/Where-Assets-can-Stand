@@ -10,6 +10,42 @@ This project digitizes the wind exposure categories in the **NYC Building Code (
 
 **Core question:** Where is wind load greatest, and can a given asset be safely placed there?
 
+## Application
+
+The repo now contains a working screening tool on top of the GIS layers:
+
+| Part | Where | What |
+|---|---|---|
+| Data pipeline | [`pipeline/`](pipeline/README.md) | Rebuilds the D zones, the bus stop overlay, the B/C bands and the building classification from source data |
+| Domain core | `core/` | Exposure lookup for any point, plus the ASCE 7 wind-pressure check against each asset's rated capacity (`core/assets.yaml`) |
+| API | `backend/` | FastAPI: point checks, batch CSV checks, map layers, stats and address search. Docs at `/docs` |
+| Web app | `frontend/` | React + MapLibre: **Check**, **Batch**, **Explore** and **Method** pages |
+| Demo | `demo/index.html` | A single static page with the D zones and stops, no backend needed |
+
+### Run it
+
+```bash
+# API (Python 3.11+)
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/uvicorn backend.main:app --reload            # http://localhost:8000/docs
+
+# Web app (Node 20+), in a second terminal
+cd frontend && npm install && npm run dev               # http://localhost:5173
+
+# Or everything in one container (serves API + built app on :8000)
+docker compose up --build
+
+# Static demo only
+python -m http.server 8765                              # http://localhost:8765/demo/
+
+# Tests
+.venv/bin/python -m pytest && (cd frontend && npm test)
+```
+
+The building layer (about 160 MB) is not committed. To enable it, run `python -m pipeline bc && python -m pipeline buildings` once.
+
+> **Asset capacities in `core/assets.yaml` are placeholders.** Until DOT enters the real ratings, every result is flagged on screen.
+
 ## Background
 
 ### Basic Design Wind Speed (NYC Building Code §1609.3)

@@ -1,0 +1,91 @@
+# Asset types and their rated wind-load capacity.
+#
+# TODO (DOT to supply): every value marked `placeholder: true` is an illustrative default,
+# NOT a manufacturer or DOT rating. Replace with the rated capacity from the asset's
+# specification sheet / structural calcs and set `placeholder: false`.
+#
+# Fields
+#   name            display name
+#   height_ft       top of asset above grade (sets Kz; ASCE 7 uses 15 ft minimum)
+#   risk_category   I-IV, NYC BC Table 1604.5 -> basic wind speed (Table 1609.3)
+#   kd              wind directionality factor (ASCE 7-16 Table 26.6-1; 0.85 for signs/solid structures)
+#   g               gust-effect factor (0.85 for rigid structures, ASCE 7-16 §26.11.1)
+#   cf              force coefficient (ASCE 7-16 Ch. 29; e.g. ~1.2-1.8 for solid freestanding signs)
+#   rating          one of:
+#                     {wind_speed_mph: 130, exposure: C}      rated for a design wind speed + exposure
+#                     {pressure_psf: 40, basis: ultimate|asd} rated for a design pressure
+#   placeholder     true until a real rating is entered
+#   source            optional: where the rating comes from
+#   action_if_exceeds optional: what the standard detail requires when the check fails (shown to users)
+
+assets:
+  bus_shelter:
+    name: Bus shelter
+    height_ft: 10
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.3
+    rating: {wind_speed_mph: 130, exposure: C}
+    placeholder: true
+    notes: Enclosed three-sided shelter with roof canopy.
+
+  # Bus stop pole: DOT structural drawing (existing vs proposed e-paper display).
+  # Drawing note 1: designed per NYC BC 2022. Note 2: "Foundation reinforcement required for all
+  # poles located within 600 feet of coastal zones (Exposure D per BC 1609.4.3)". So the standard
+  # pole + 6'-0" footing is designed for Exposure C, and D triggers the bumper-pipe detail (note 3).
+  # Rating below encodes that: design basis = Table 1609.3 speed for its risk category, Exposure C.
+  # Legible design forces: F1 = 100.6 lb (bus marker icon sign), F2 = 245.0 lb (bus guide sign).
+  # TO CONFIRM with DOT: risk category II (117 mph) as the design basis; overall height ~165 in.
+  # Height < 15 ft, so Kz is the 15 ft value either way.
+  bus_stop_pole:
+    name: Bus stop pole, existing display
+    height_ft: 13.8
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.2
+    rating: {wind_speed_mph: 117, exposure: C}
+    placeholder: false
+    source: DOT bus stop pole drawing, notes 1-2 (designed for Exposure C)
+    action_if_exceeds: >-
+      Foundation reinforcement required (drawing note 2): 30" long 6" std. Sched. 40 bumper pipe
+      (ASTM A53 Gr. B) set in concrete, filled with SikaGrout 212, pole inserted into the grouted pipe (note 3).
+    notes: Bus marker icon sign, bus guide sign, bus marker post and existing display on a 6'-0" concrete footing.
+
+  bus_stop_pole_epaper:
+    name: Bus stop pole, proposed e-paper display
+    height_ft: 13.8
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.2
+    rating: {wind_speed_mph: 117, exposure: C}
+    placeholder: false
+    source: DOT bus stop pole drawing, notes 1-2 (designed for Exposure C)
+    action_if_exceeds: >-
+      Foundation reinforcement required (drawing note 2): 30" long 6" std. Sched. 40 bumper pipe
+      (ASTM A53 Gr. B) set in concrete, filled with SikaGrout 212, pole inserted into the grouted pipe (note 3).
+    notes: Same pole with the proposed e-paper display replacing the existing display.
+
+  info_kiosk:
+    name: Information kiosk
+    height_ft: 10
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.4
+    rating: {pressure_psf: 35, basis: ultimate}
+    placeholder: true
+    notes: Freestanding solid panel kiosk.
+
+  wayfinding_sign:
+    name: Pedestrian wayfinding sign
+    height_ft: 9
+    risk_category: I
+    kd: 0.85
+    g: 0.85
+    cf: 1.3
+    rating: {pressure_psf: 18, basis: asd}
+    placeholder: true
+    notes: Double-sided map sign on a single post.
