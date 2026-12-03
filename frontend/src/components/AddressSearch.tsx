@@ -9,8 +9,10 @@ export default function AddressSearch({ onPick }: { onPick: (hit: GeocodeHit) =>
   const [err, setErr] = useState<string | null>(null);
   const listId = useId();
   const seq = useRef(0);
+  const picked = useRef(false); // filling in the chosen label must not trigger a new search
 
   useEffect(() => {
+    if (picked.current) { picked.current = false; return; }
     if (q.trim().length < 3) { setHits([]); return; }
     const n = ++seq.current;
     const t = setTimeout(async () => {
@@ -24,7 +26,7 @@ export default function AddressSearch({ onPick }: { onPick: (hit: GeocodeHit) =>
     return () => clearTimeout(t);
   }, [q]);
 
-  const pick = (h: GeocodeHit) => { onPick(h); setQ(h.label); setHits([]); };
+  const pick = (h: GeocodeHit) => { picked.current = true; seq.current++; onPick(h); setQ(h.label); setHits([]); };
 
   return (
     <div className="search">

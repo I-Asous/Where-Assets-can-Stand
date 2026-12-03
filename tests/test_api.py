@@ -38,7 +38,9 @@ def test_health_and_meta():
 def test_assets_listed_with_placeholder_flag():
     a = client.get("/api/assets").json()
     keys = {x["key"] for x in a}
-    assert "bus_shelter" in keys and all(x["placeholder"] for x in a)
+    assert {"bus_shelter", "bus_stop_pole_epaper"} <= keys
+    pole = next(x for x in a if x["key"] == "bus_stop_pole_epaper")
+    assert not pole["placeholder"] and "reinforcement" in pole["action_if_exceeds"].lower()
 
 
 def test_exposure_point():
@@ -56,7 +58,8 @@ def test_check_single_and_list():
     many = client.post("/api/check", json=[{"asset_type": "bus_stop_pole", **CITY_ISLAND, "id": "a"},
                                            {"asset_type": "nope", **TIMES_SQ, "id": "b"}]).json()
     assert [x["id"] for x in many] == ["a", "b"]
-    assert many[0]["exposure"] == "D" and many[0]["result"] == "EXCEEDS"  # placeholder 120 mph C rating
+    assert many[0]["exposure"] == "D" and many[0]["result"] == "EXCEEDS"  # designed for C (drawing)
+    assert "bumper pipe" in many[0]["action"]
     assert many[1]["result"] == "ERROR"
 
 

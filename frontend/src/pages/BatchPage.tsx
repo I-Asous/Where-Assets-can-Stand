@@ -80,7 +80,7 @@ export default function BatchPage({ assets }: { assets: Asset[] }) {
                 <thead>
                   <tr>
                     <th>ID</th><th>Asset</th><th>Result</th><th>Exp.</th><th>Status</th><th>Body</th>
-                    <th className="num">To D/C</th><th className="num">Demand</th><th className="num">Capacity</th><th className="num">Ratio</th><th>Location / error</th>
+                    <th className="num">To D/C</th><th className="num">Demand</th><th className="num">Capacity</th><th className="num">Ratio</th><th>Action</th><th>Location / error</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -96,6 +96,7 @@ export default function BatchPage({ assets }: { assets: Asset[] }) {
                       <td className="num">{r.pressure_psf != null ? psf(r.pressure_psf) : ''}</td>
                       <td className="num">{r.capacity_psf != null ? psf(r.capacity_psf) : ''}</td>
                       <td className="num">{r.ratio != null ? `${Math.round(r.ratio * 100)}%` : ''}</td>
+                      <td className="small" title={r.action ?? ''}>{r.action ? (r.result === 'EXCEEDS' ? 'Reinforce foundation' : 'Field-verify; may need reinforcement') : ''}</td>
                       <td className="wrap">{r.error ?? r.address ?? (Number.isFinite(r.lat) ? `${r.lat?.toFixed(5)}, ${r.lon?.toFixed(5)}` : '')}</td>
                     </tr>
                   ))}

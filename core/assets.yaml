@@ -15,6 +15,8 @@
 #                     {wind_speed_mph: 130, exposure: C}      rated for a design wind speed + exposure
 #                     {pressure_psf: 40, basis: ultimate|asd} rated for a design pressure
 #   placeholder     true until a real rating is entered
+#   source            optional: where the rating comes from
+#   action_if_exceeds optional: what the standard detail requires when the check fails (shown to users)
 
 assets:
   bus_shelter:
@@ -28,16 +30,43 @@ assets:
     placeholder: true
     notes: Enclosed three-sided shelter with roof canopy.
 
+  # Bus stop pole: DOT structural drawing (existing vs proposed e-paper display).
+  # Drawing note 1: designed per NYC BC 2022. Note 2: "Foundation reinforcement required for all
+  # poles located within 600 feet of coastal zones (Exposure D per BC 1609.4.3)". So the standard
+  # pole + 6'-0" footing is designed for Exposure C, and D triggers the bumper-pipe detail (note 3).
+  # Rating below encodes that: design basis = Table 1609.3 speed for its risk category, Exposure C.
+  # Legible design forces: F1 = 100.6 lb (bus marker icon sign), F2 = 245.0 lb (bus guide sign).
+  # TO CONFIRM with DOT: risk category II (117 mph) as the design basis; overall height ~165 in.
+  # Height < 15 ft, so Kz is the 15 ft value either way.
   bus_stop_pole:
-    name: Bus stop pole with mounted device
-    height_ft: 12
+    name: Bus stop pole, existing display
+    height_ft: 13.8
     risk_category: II
     kd: 0.85
     g: 0.85
     cf: 1.2
-    rating: {wind_speed_mph: 120, exposure: C}
-    placeholder: true
-    notes: Sign pole carrying a real-time arrival display or similar panel.
+    rating: {wind_speed_mph: 117, exposure: C}
+    placeholder: false
+    source: DOT bus stop pole drawing, notes 1-2 (designed for Exposure C)
+    action_if_exceeds: >-
+      Foundation reinforcement required (drawing note 2): 30" long 6" std. Sched. 40 bumper pipe
+      (ASTM A53 Gr. B) set in concrete, filled with SikaGrout 212, pole inserted into the grouted pipe (note 3).
+    notes: Bus marker icon sign, bus guide sign, bus marker post and existing display on a 6'-0" concrete footing.
+
+  bus_stop_pole_epaper:
+    name: Bus stop pole, proposed e-paper display
+    height_ft: 13.8
+    risk_category: II
+    kd: 0.85
+    g: 0.85
+    cf: 1.2
+    rating: {wind_speed_mph: 117, exposure: C}
+    placeholder: false
+    source: DOT bus stop pole drawing, notes 1-2 (designed for Exposure C)
+    action_if_exceeds: >-
+      Foundation reinforcement required (drawing note 2): 30" long 6" std. Sched. 40 bumper pipe
+      (ASTM A53 Gr. B) set in concrete, filled with SikaGrout 212, pole inserted into the grouted pipe (note 3).
+    notes: Same pole with the proposed e-paper display replacing the existing display.
 
   info_kiosk:
     name: Information kiosk

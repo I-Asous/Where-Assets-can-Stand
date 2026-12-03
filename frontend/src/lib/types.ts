@@ -33,6 +33,8 @@ export interface CheckResult {
   result: Result;
   alternate?: { exposure: Category; pressure_psf: number; ratio: number } | null;
   capacity_is_placeholder?: boolean;
+  action?: string | null;
+  source?: string | null;
 }
 
 export interface BatchResponse {
@@ -53,6 +55,8 @@ export interface Asset {
   rated_pressure_psf: number;
   placeholder: boolean;
   notes: string;
+  source: string | null;
+  action_if_exceeds: string | null;
 }
 
 export interface Meta {

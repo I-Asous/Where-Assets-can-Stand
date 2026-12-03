@@ -55,6 +55,8 @@ class Asset:
     rating: dict
     placeholder: bool = True
     notes: str = ""
+    source: str = ""               # where the rating comes from (drawing, spec sheet, ...)
+    action_if_exceeds: str = ""    # what the standard detail requires when the check fails
     # derived
     rated_pressure_psf: float = field(init=False)
 
@@ -121,4 +123,6 @@ def check(asset: Asset, exposure: str, *, alternate_exposure: str | None = None)
         "result": result,
         "alternate": alt,
         "capacity_is_placeholder": asset.placeholder,
+        "action": asset.action_if_exceeds or None if result in ("EXCEEDS", "VERIFY") else None,
+        "source": asset.source or None,
     }

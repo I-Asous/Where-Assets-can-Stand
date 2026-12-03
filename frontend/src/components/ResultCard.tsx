@@ -51,6 +51,12 @@ export default function ResultCard({ r }: { r: CheckResult }) {
         <dt>Point</dt><dd>{r.lat.toFixed(5)}, {r.lon.toFixed(5)}</dd>
       </dl>
 
+      {r.action && (
+        <p className="flag action">
+          <b>{r.result === 'EXCEEDS' ? 'Required action.' : 'If confirmed as D on site.'}</b> {r.action}
+        </p>
+      )}
+      {r.source && <p className="flag"><b>Rating source.</b> {r.source}</p>}
       {loc.borderline && (
         <p className="flag"><b>Borderline.</b> Within 300 ft of the traced D/C line, inside the georeferencing error. Verify on site.</p>
       )}

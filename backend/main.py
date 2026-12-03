@@ -79,7 +79,8 @@ def assets():
         {"key": a.key, "name": a.name, "height_ft": a.height_ft, "risk_category": a.risk_category,
          "wind_speed_mph": BASIC_WIND_SPEED_MPH[a.risk_category], "kd": a.kd, "g": a.g, "cf": a.cf,
          "rating": a.rating, "rated_pressure_psf": round(a.rated_pressure_psf, 2),
-         "placeholder": a.placeholder, "notes": a.notes}
+         "placeholder": a.placeholder, "notes": a.notes, "source": a.source or None,
+         "action_if_exceeds": a.action_if_exceeds or None}
         for a in load_assets().values()
     ]
 
@@ -118,7 +119,7 @@ def post_check(req: CheckRequest | list[CheckRequest]):
 
 FLAT_COLUMNS = ["id", "asset_type", "lat", "lon", "address", "result", "exposure", "status", "d_id",
                 "boroname", "dist_to_dc_line_ft", "pressure_psf", "capacity_psf", "ratio",
-                "alternate_exposure", "alternate_ratio", "capacity_is_placeholder", "basis", "error"]
+                "alternate_exposure", "alternate_ratio", "capacity_is_placeholder", "basis", "action", "error"]
 
 
 def _flatten(r: dict) -> dict:
@@ -132,7 +133,7 @@ def _flatten(r: dict) -> dict:
         "capacity_psf": r.get("capacity_psf"), "ratio": r.get("ratio"),
         "alternate_exposure": alt.get("exposure"), "alternate_ratio": alt.get("ratio"),
         "capacity_is_placeholder": r.get("capacity_is_placeholder"), "basis": loc.get("basis"),
-        "error": r.get("error"),
+        "action": r.get("action"), "error": r.get("error"),
     }
 
 

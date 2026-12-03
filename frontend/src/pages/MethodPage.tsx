@@ -45,7 +45,7 @@ export default function MethodPage({ assets, meta }: { assets: Asset[]; meta: Me
                 <td>{a.name}</td><td className="num">{a.height_ft} ft</td><td>{a.risk_category}</td><td className="num">{a.cf}</td>
                 <td className="mono small">{a.rating.wind_speed_mph ? `${a.rating.wind_speed_mph} mph, Exp. ${a.rating.exposure ?? 'C'}` : `${a.rating.pressure_psf} psf ${a.rating.basis ?? 'ultimate'}`}</td>
                 <td className="num">{a.rated_pressure_psf.toFixed(1)} psf</td>
-                <td>{a.placeholder ? <span className="pill VERIFY">placeholder</span> : 'rated'}</td>
+                <td className="wrap small">{a.placeholder ? <span className="pill VERIFY">placeholder</span> : a.source ?? 'rated'}</td>
               </tr>
             ))}</tbody>
           </table>

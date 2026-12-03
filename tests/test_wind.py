@@ -71,7 +71,21 @@ def test_bad_inputs():
         make({})
 
 
-def test_shipped_assets_load_and_are_flagged_placeholder():
+def test_shipped_assets_load():
     assets = wind.load_assets()
-    assert {"bus_shelter", "bus_stop_pole", "info_kiosk", "wayfinding_sign"} <= set(assets)
-    assert all(a.placeholder for a in assets.values()), "update this test once DOT ratings are entered"
+    assert {"bus_shelter", "bus_stop_pole", "bus_stop_pole_epaper", "info_kiosk", "wayfinding_sign"} <= set(assets)
+    still_placeholder = {k for k, a in assets.items() if a.placeholder}
+    assert still_placeholder == {"bus_shelter", "info_kiosk", "wayfinding_sign"}
+
+
+def test_bus_stop_pole_drawing_basis():
+    """DOT drawing: designed for Exposure C; D needs foundation reinforcement (note 2)."""
+    pole = wind.load_assets()["bus_stop_pole_epaper"]
+    assert pole.source and "reinforcement" in pole.action_if_exceeds.lower()
+    c = wind.check(pole, "C")
+    assert c["result"] == "OK" and c["ratio"] == pytest.approx(1.0) and c["action"] is None
+    d = wind.check(pole, "D")
+    assert d["result"] == "EXCEEDS" and "bumper pipe" in d["action"]
+    assert wind.check(pole, "B")["result"] == "OK"
+    edge = wind.check(pole, "D", alternate_exposure="C")
+    assert edge["result"] == "VERIFY" and edge["action"]

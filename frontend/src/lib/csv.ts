@@ -3,7 +3,7 @@ import type { CheckResult } from './types';
 export const RESULT_COLUMNS = [
   'id', 'asset_type', 'lat', 'lon', 'address', 'result', 'exposure', 'status', 'd_id', 'boroname',
   'dist_to_dc_line_ft', 'pressure_psf', 'capacity_psf', 'ratio', 'alternate_exposure', 'alternate_ratio',
-  'capacity_is_placeholder', 'basis', 'error',
+  'capacity_is_placeholder', 'basis', 'action', 'error',
 ] as const;
 
 type Row = Record<(typeof RESULT_COLUMNS)[number], unknown>;
@@ -16,7 +16,7 @@ export function flatten(r: CheckResult): Row {
     exposure: r.exposure, status: loc?.status, d_id: loc?.d_id, boroname: loc?.boroname,
     dist_to_dc_line_ft: loc?.dist_to_dc_line_ft, pressure_psf: r.pressure_psf, capacity_psf: r.capacity_psf,
     ratio: r.ratio, alternate_exposure: r.alternate?.exposure, alternate_ratio: r.alternate?.ratio,
-    capacity_is_placeholder: r.capacity_is_placeholder, basis: loc?.basis, error: r.error,
+    capacity_is_placeholder: r.capacity_is_placeholder, basis: loc?.basis, action: r.action, error: r.error,
   };
 }
 
@@ -37,7 +37,8 @@ export function resultsCsv(rows: CheckResult[]): string {
 export const SAMPLE_CSV =
   'id,asset_type,lat,lon,address\n' +
   'shelter-01,bus_shelter,40.8547,-73.7910,\n' +
-  'pole-07,bus_stop_pole,40.647292,-74.081124,\n' +
+  'pole-07,bus_stop_pole_epaper,40.647292,-74.081124,\n' +
+  'pole-08,bus_stop_pole_epaper,40.8466,-73.7868,\n' +
   'kiosk-12,info_kiosk,40.7549,-73.9840,\n' +
   'sign-03,wayfinding_sign,,,55 Water St Manhattan\n';
 
