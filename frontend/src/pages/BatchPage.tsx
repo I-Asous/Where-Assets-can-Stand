@@ -61,7 +61,7 @@ export default function BatchPage({ assets }: { assets: Asset[] }) {
           <>
             <div className="tiles">
               {RESULTS.map((k) => (
-                <div key={k} className={`tile ${k === 'EXCEEDS' && res.summary[k] ? 'hot' : ''}`}>
+                <div key={k} className={`tile ${k === 'EXCEEDS' && res.summary[k] ? 'alert' : ''}`}>
                   <div className="n">{res.summary[k] ?? 0}</div>
                   <div className="k"><span className={`pill ${k}`}>{k}</span></div>
                 </div>

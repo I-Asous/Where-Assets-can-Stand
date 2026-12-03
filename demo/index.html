@@ -9,20 +9,20 @@
 <script src="https://unpkg.com/@turf/turf@7.5.1/turf.min.js"></script>
 <style>
   /* NYC DOT format, brutalist treatment (matches frontend/src/styles.css) */
-  :root { --ink:#000; --paper:#fff; --paper-2:#f2f2f0; --yellow:#ffd100; --d:#e4002b; --in:#e4002b; --edge:#ff8200; --near:#0f4c9c; --muted:#555;
+  :root { --ink:#000; --paper:#fff; --paper-2:#f2f2f0; --accent:#006747; --on-accent:#fff; --d:#e4002b; --in:#e4002b; --edge:#ff8200; --near:#0f4c9c; --muted:#555;
           --rule:3px solid #000; --sans:"Helvetica Neue",Helvetica,Arial,sans-serif; --mono:ui-monospace,"SF Mono",Menlo,monospace; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; font: 15px/1.4 var(--sans); color: var(--ink); }
   body { display: grid; grid-template-columns: 360px 1fr; grid-template-rows: auto 1fr auto; height: 100vh; }
-  header { grid-column: 1 / -1; display: flex; background: var(--ink); color: var(--paper); border-bottom: 6px solid var(--yellow); }
-  header .slot { display: grid; place-items: center; padding: 0 14px; background: var(--yellow); color: var(--ink); font-weight: 900; font-size: 13px; border-right: var(--rule); }
+  header { grid-column: 1 / -1; display: flex; background: var(--ink); color: var(--paper); border-bottom: 6px solid var(--accent); }
+  header .slot { display: grid; place-items: center; padding: 0 14px; background: var(--accent); color: var(--on-accent); font-weight: 900; font-size: 13px; border-right: var(--rule); }
   header .t { padding: 10px 18px; }
   h1 { margin: 0; font-size: 24px; font-weight: 900; text-transform: uppercase; line-height: 1; }
   .sub { margin-top: 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #cfcfcf; }
   aside { overflow-y: auto; border-right: var(--rule); }
   aside section { padding: 14px 16px; border-bottom: var(--rule); }
   #map { min-height: 0; }
-  footer { grid-column: 1 / -1; padding: 7px 16px; font-size: 12px; background: var(--yellow); border-top: var(--rule); }
+  footer { grid-column: 1 / -1; padding: 7px 16px; font-size: 12px; background: var(--accent); color: var(--on-accent); border-top: var(--rule); }
   h2 { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .12em; margin: 0 0 8px; }
   #result { border: var(--rule); box-shadow: 6px 6px 0 #000; min-height: 64px; }
   #result .cat { padding: 10px 12px; font-size: 22px; font-weight: 900; text-transform: uppercase; border-bottom: var(--rule); }
@@ -128,7 +128,7 @@ function showResult(lngLat) {
     el.innerHTML = `<div class="cat">Not Exposure D</div>
       <dl><dt>Category</dt><dd>B or C (not yet mapped)</dd><dt>Point</dt><dd>${coords}</dd></dl>`;
   }
-  (marker ||= new maplibregl.Marker({ color: '#ffd100' })).setLngLat(lngLat).addTo(map);
+  (marker ||= new maplibregl.Marker({ color: '#006747' })).setLngLat(lngLat).addTo(map);
 }
 
 map.on('load', async () => {

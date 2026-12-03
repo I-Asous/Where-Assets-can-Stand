@@ -180,7 +180,7 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
     if (!marker) { markerRef.current?.remove(); markerRef.current = null; return; }
     if (!markerRef.current) {
       const dot = document.createElement('div');
-      dot.style.cssText = 'width:22px;height:22px;background:#ffd100;border:4px solid #000;box-shadow:3px 3px 0 #000;transform:rotate(45deg)';
+      dot.style.cssText = 'width:22px;height:22px;background:#006747;border:4px solid #000;box-shadow:3px 3px 0 #000;transform:rotate(45deg)';
       markerRef.current = new maplibregl.Marker({ element: dot });
     }
     markerRef.current.setLngLat(marker).addTo(map);
