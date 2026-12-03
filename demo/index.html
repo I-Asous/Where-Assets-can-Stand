@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Assets Can Stand: Exposure D demo</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@6.20.0/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/@turf/turf@7.5.1/turf.min.js"></script>
+<style>
+  :root { --d: #c2410c; --in: #b91c1c; --edge: #d97706; --near: #2563eb; --ink: #1f2937; --muted: #6b7280; --line: #e5e7eb; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  body { display: grid; grid-template-columns: 340px 1fr; grid-template-rows: 1fr auto; height: 100vh; }
+  aside { grid-row: 1; overflow-y: auto; padding: 16px; border-right: 1px solid var(--line); }
+  #map { grid-row: 1; }
+  footer { grid-column: 1 / -1; padding: 6px 16px; font-size: 12px; background: #fef3c7; border-top: 1px solid #fcd34d; }
+  h1 { font-size: 17px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 6px; }
+  #result { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 64px; }
+  #result .cat { font-size: 20px; font-weight: 600; }
+  #result .cat.d { color: var(--d); }
+  #result dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; margin: 6px 0 0; }
+  #result dt { color: var(--muted); }
+  #result dd { margin: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { font-weight: 600; color: var(--muted); }
+  tfoot td { font-weight: 600; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+  .sw { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .sw.zone { border-radius: 2px; background: rgba(194,65,12,.35); border: 1px solid var(--d); }
+  label.toggle { display: block; margin: 3px 0; }
+  .maplibregl-popup-content { font-size: 13px; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Where Assets Can Stand</h1>
+  <div class="sub">NYC Building Code §1609.4.3 · Exposure D zones × MTA bus stops</div>
+
+  <h2>Point check</h2>
+  <div id="result"><span class="muted">Click anywhere on the map to check the exposure at that point.</span></div>
+
+  <h2>Layers</h2>
+  <label class="toggle"><input type="checkbox" data-layer="zones" checked> Exposure D zones</label>
+  <label class="toggle"><input type="checkbox" data-status="in" checked> Stops in D (&gt;300 ft from D/C line)</label>
+  <label class="toggle"><input type="checkbox" data-status="edge" checked> Stops in D, ≤300 ft from line</label>
+  <label class="toggle"><input type="checkbox" data-status="near" checked> Stops outside D, ≤300 ft from line</label>
+  <div class="legend" style="margin-top:6px">
+    <span><i class="sw zone"></i>D zone</span>
+    <span><i class="sw" style="background:var(--in)"></i>in</span>
+    <span><i class="sw" style="background:var(--edge)"></i>edge</span>
+    <span><i class="sw" style="background:var(--near)"></i>near</span>
+  </div>
+
+  <h2>Stops by borough</h2>
+  <table id="counts"><thead><tr><th>Borough</th><th>D bodies</th><th>In D</th><th>≤300 ft</th><th>Near</th></tr></thead><tbody></tbody><tfoot></tfoot></table>
+</aside>
+<div id="map"></div>
+<footer>Not an official DOB exposure determination. Zones were traced from georeferenced code figures (error up to a few hundred feet): treat <b>edge</b> and <b>near</b> results as borderline and verify in the field.</footer>
+
+<script>
+// Served from the repo root: python -m http.server, then open /demo/
+const DATA = '../exposure_d/data/';
+const fmt = n => (n == null || Number.isNaN(n)) ? '—' : Math.round(n).toLocaleString();
+const STATUS_TEXT = {
+  in: 'Inside D, more than 300 ft from the D/C line',
+  edge: 'Inside D, within 300 ft of the D/C line (verify)',
+  near: 'Outside D, within 300 ft of the D/C line (verify)',
+};
+
+const map = new maplibregl.Map({
+  container: 'map',
+  style: 'https://tiles.openfreemap.org/styles/positron',
+  center: [-73.94, 40.70], zoom: 10,
+});
+map.addControl(new maplibregl.NavigationControl(), 'top-right');
+map.addControl(new maplibregl.ScaleControl({ unit: 'imperial' }));
+
+let zones, marker;
+
+async function loadCounts() {
+  const text = await (await fetch(DATA + 'counts/d_counts_by_borough.csv')).text();
+  const [header, ...rows] = text.trim().split('\n').map(l => l.split(','));
+  const idx = k => header.indexOf(k);
+  const tbody = document.querySelector('#counts tbody');
+  const tot = [0, 0, 0, 0];
+  for (const r of rows) {
+    const vals = ['d_bodies', 'stops_in_d', 'of_which_within_300ft_of_DC_line', 'stops_outside_within_300ft'].map(k => +r[idx(k)]);
+    vals.forEach((v, i) => tot[i] += v);
+    tbody.insertAdjacentHTML('beforeend', `<tr><td>${r[idx('boroname')]}</td>${vals.map(v => `<td>${v}</td>`).join('')}</tr>`);
+  }
+  document.querySelector('#counts tfoot').innerHTML = `<tr><td>Total</td>${tot.map(v => `<td>${v}</td>`).join('')}</tr>`;
+}
+
+function showResult(lngLat) {
+  const pt = turf.point([lngLat.lng, lngLat.lat]);
+  const hit = zones.features.find(f => turf.booleanPointInPolygon(pt, f));
+  const el = document.getElementById('result');
+  const coords = `${lngLat.lat.toFixed(5)}, ${lngLat.lng.toFixed(5)}`;
+  if (hit) {
+    const p = hit.properties;
+    el.innerHTML = `<div class="cat d">Exposure D</div>
+      <dl><dt>D body</dt><dd>#${p.d_id} · ${p.boroname}</dd>
+      <dt>Body area</dt><dd>${p.acres.toLocaleString()} acres</dd>
+      <dt>Basis</dt><dd>${p.basis}</dd><dt>Point</dt><dd>${coords}</dd></dl>`;
+  } else {
+    el.innerHTML = `<div class="cat">Not Exposure D</div>
+      <dl><dt>Category</dt><dd>B or C (not yet mapped)</dd><dt>Point</dt><dd>${coords}</dd></dl>`;
+  }
+  (marker ||= new maplibregl.Marker({ color: '#111827' })).setLngLat(lngLat).addTo(map);
+}
+
+map.on('load', async () => {
+  [zones] = await Promise.all([
+    fetch(DATA + 'exposure_d/exposure_d_final_v2.geojson').then(r => r.json()),
+    loadCounts(),
+  ]);
+  zones.features.forEach(f => f.properties.d_id = Math.round(f.properties.d_id));
+  map.addSource('zones', { type: 'geojson', data: zones });
+  map.addSource('stops', { type: 'geojson', data: DATA + 'bus_stops/stops_d_overlay.geojson' });
+  map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': '#c2410c', 'fill-opacity': 0.3 } });
+  map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': '#c2410c', 'line-width': 1 } });
+  map.addLayer({
+    id: 'stops', type: 'circle', source: 'stops',
+    paint: {
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 15, 6],
+      'circle-color': ['match', ['get', 'status'], 'in', '#b91c1c', 'edge', '#d97706', '#2563eb'],
+      'circle-stroke-color': '#fff', 'circle-stroke-width': 1,
+    },
+  });
+
+  map.on('click', e => {
+    const stop = map.queryRenderedFeatures(e.point, { layers: ['stops'] })[0];
+    if (stop) {
+      const p = stop.properties;
+      new maplibregl.Popup().setLngLat(stop.geometry.coordinates).setHTML(
+        `<b>${p.stop_name}</b><br>Stop ${p.stop_id} · ${p.boroname}<br>Routes: ${p.routes}<br>
+         ${STATUS_TEXT[p.status]}<br>D body #${p.d_id} · distance to D/C line: ${p.dist_to_d_edge_ft === 'null' || p.dist_to_d_edge_ft == null ? 'whole-island D' : fmt(+p.dist_to_d_edge_ft) + ' ft'}`
+      ).addTo(map);
+    }
+    showResult(e.lngLat);
+  });
+  map.on('mouseenter', 'stops', () => map.getCanvas().style.cursor = 'pointer');
+  map.on('mouseleave', 'stops', () => map.getCanvas().style.cursor = '');
+});
+
+function applyStopFilter() {
+  const on = [...document.querySelectorAll('[data-status]')].filter(c => c.checked).map(c => c.dataset.status);
+  map.setFilter('stops', ['in', ['get', 'status'], ['literal', on]]);
+}
+document.querySelectorAll('[data-status]').forEach(c => c.addEventListener('change', applyStopFilter));
+document.querySelector('[data-layer=zones]').addEventListener('change', e => {
+  for (const id of ['zones-fill', 'zones-line']) map.setLayoutProperty(id, 'visibility', e.target.checked ? 'visible' : 'none');
+});
+</script>
+</body>
+</html>
