@@ -16,6 +16,8 @@ CRS_WGS84 = 4326
 D_BAND_FT = 600          # D applies within 600 ft (or 20x height) inland of a D shoreline
 C_BAND_FT = 2600         # C covers sites within 2,600 ft (or 20x height) of the shoreline
 HEIGHT_MULTIPLIER = 20   # "or 20 times the height of the building, whichever is greater"
+C_LOW_FT = 1500          # B may be reduced to 1,500 ft of upwind roughness for structures <= 30 ft
+LOW_RISE_FT = 30
 
 # Screening threshold for georeferencing error: stops/points within this distance of the
 # inland D/C line are flagged for field verification.
@@ -27,6 +29,25 @@ QUAD_SEGS = 8
 
 # NYC bounding box (lon/lat) used to reject obviously wrong input coordinates.
 NYC_BBOX = (-74.2591, 40.4774, -73.7004, 40.9176)
+
+
+def bc_category(band: str, height_ft: float | None, dist_to_shore_ft: float | None = None) -> str:
+    """Resolve a derived B/C band to a category for a structure of the given height (outside D).
+
+    §1609.4.3 / ASCE 7-16 §26.7.3: B needs B-roughness upwind for max(2,600 ft, 20h); for
+    h <= 30 ft, 1,500 ft is enough. C applies wherever B (or D) does not.
+      C1500  (s <= 1,500)         -> C
+      C2600  (1,500 < s <= 2,600) -> C if h > 30 ft else B
+      B      (s > 2,600)          -> C if 20h >= s else B
+    """
+    h = height_ft or 0
+    if band == "C1500":
+        return "C"
+    if band == "C2600":
+        return "C" if h > LOW_RISE_FT else "B"
+    if dist_to_shore_ft is not None and HEIGHT_MULTIPLIER * h >= dist_to_shore_ft:
+        return "C"
+    return "B"
 
 
 @lru_cache(maxsize=None)

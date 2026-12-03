@@ -6,8 +6,8 @@ Rebuilds the Exposure D deliverable (`exposure_d/data/`) and the app's derived l
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pipeline zones           # traced shorelines -> D zones + D/C line
 .venv/bin/python -m pipeline stops           # MTA GTFS -> stops overlay + counts
-.venv/bin/python -m pipeline bc              # Exposure B/C/D zones (derived)
-.venv/bin/python -m pipeline buildings       # building footprints -> B/C/D per building
+.venv/bin/python -m pipeline bc --publish    # Exposure B/C bands + shoreline (derived)
+.venv/bin/python -m pipeline buildings       # building footprints -> B/C/D per building (needs bc)
 .venv/bin/python -m pipeline all --refresh   # re-download everything
 ```
 
@@ -36,6 +36,26 @@ By default, results go to `pipeline/outputs/`, which is gitignored. Add `--publi
   | `in` | Inside D and more than 300 ft from its body's D/C line, or a whole-island body that has no line |
   | `edge` | Inside D and ≤ 300 ft from the D/C line |
   | `near` | Outside D and ≤ 300 ft from any D/C line |
+
+## Exposure B/C (`bc`) and buildings (`buildings`)
+
+B/C are **derived from distance to the shoreline**, not traced from the figures:
+
+| Band | Distance to shoreline | Category |
+|---|---|---|
+| `C1500` | ≤ 1,500 ft | C |
+| `C2600` | 1,500–2,600 ft | C if the structure is taller than 30 ft, otherwise B |
+| `B` | > 2,600 ft | B, unless 20× height reaches the shore |
+
+These bands follow §1609.4.3 and ASCE 7-16 §26.7.3. B needs B roughness upwind for max(2,600 ft, 20h), and for structures 30 ft or under that drops to 1,500 ft.
+
+**Shoreline:** the land edge that faces water inside the city limits, from Borough Boundaries with water included (`wh2p-dxnf`). The land borders with Nassau and Westchester are excluded.
+
+**Limitation:** distance is the only test. Large open land such as parks or airports can also make a site C, and that isn't modeled. Confirm C vs B against the code figure for design decisions.
+
+`buildings` classifies all ~1.08M footprints. It downloads them in 50k-row pages, about 5 minutes in total. Results:
+- **Full layer:** `pipeline/outputs/buildings/buildings_exposure.parquet`, about 160 MB and not committed. The API serves it by bounding box.
+- **Summary:** `data/derived/buildings_summary.csv`, committed.
 
 ## Reproducibility status (Dec 3, 2026)
 

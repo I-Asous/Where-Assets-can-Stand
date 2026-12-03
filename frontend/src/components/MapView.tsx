@@ -13,7 +13,7 @@ export interface LayerState {
   stops: Exclude<Status, 'outside'>[];
 }
 
-export const DEFAULT_LAYERS: LayerState = { zones: true, dcLine: true, bc: false, buildings: false, stops: ['in', 'edge', 'near'] };
+export const DEFAULT_LAYERS: LayerState = { zones: true, dcLine: true, bc: true, buildings: false, stops: ['in', 'edge', 'near'] };
 
 interface Props {
   layers?: LayerState;
@@ -77,7 +77,10 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
 
       map.addSource('bc', { type: 'geojson', data: EMPTY });
       map.addLayer({ id: 'bc-fill', type: 'fill', source: 'bc', layout: { visibility: 'none' },
-        paint: { 'fill-color': ['match', ['get', 'category'], 'C', orange, grey], 'fill-opacity': 0.22 } });
+        paint: {
+          'fill-color': ['match', ['get', 'band'], 'C1500', orange, 'C2600', orange, grey],
+          'fill-opacity': ['match', ['get', 'band'], 'C1500', 0.3, 'C2600', 0.13, 0.1],
+        } });
 
       map.addSource('zones', { type: 'geojson', data: zones });
       map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': red, 'fill-opacity': 0.28 } });
@@ -209,7 +212,12 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
         <div className="map-legend" aria-label="Legend">
           <div><span className="swatch" style={{ background: 'color-mix(in srgb, var(--cat-d) 40%, white)', borderColor: 'var(--cat-d)' }} />Exposure D zone</div>
           <div><span className="swatch" style={{ border: 0, borderTop: '3px dashed #000', height: 0 }} />Inland D/C line</div>
-          {bcAvailable && layers.bc && <div><span className="swatch" style={{ background: 'color-mix(in srgb, var(--cat-c) 35%, white)' }} />Exposure C (derived)</div>}
+          {bcAvailable && layers.bc && <>
+            <div><span className="swatch" style={{ background: 'color-mix(in srgb, var(--cat-c) 40%, white)' }} />C · ≤1,500 ft from shore</div>
+            <div><span className="swatch" style={{ background: 'color-mix(in srgb, var(--cat-c) 15%, white)' }} />C if &gt;30 ft tall · ≤2,600 ft</div>
+            <div><span className="swatch" style={{ background: 'color-mix(in srgb, var(--cat-b) 15%, white)' }} />B (derived)</div>
+          </>}
+          {layers.buildings && <div><span className="swatch" style={{ background: 'var(--cat-d)' }} /><span className="swatch" style={{ background: 'var(--cat-c)' }} /><span className="swatch" style={{ background: 'var(--cat-b)' }} />Buildings D / C / B (zoom ≥ 15)</div>}
           <div><span className="swatch round" style={{ background: 'var(--st-in)' }} />Stop in D</div>
           <div><span className="swatch round" style={{ background: 'var(--st-edge)' }} />Stop at edge</div>
           <div><span className="swatch round" style={{ background: 'var(--st-near)' }} />Stop near D</div>
