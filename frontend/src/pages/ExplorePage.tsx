@@ -98,11 +98,11 @@ export default function ExplorePage() {
             <div className="seg">
               {(['all', 'in', 'edge', 'near'] as const).map((s) => <button key={s} aria-pressed={status === s} onClick={() => setStatus(s)}>{s}</button>)}
             </div>
-            <select className="select" style={{ width: 200 }} value={borough} onChange={(e) => setBorough(e.target.value)} aria-label="Borough">
+            <select className="select borough-select" value={borough} onChange={(e) => setBorough(e.target.value)} aria-label="Borough">
               <option value="all">All boroughs</option>
               {boro.map((b) => <option key={b.boroname}>{b.boroname}</option>)}
             </select>
-            <span style={{ marginLeft: 'auto' }} className="row">
+            <span className="row toolbar-end">
               <button className="btn" onClick={() => exportStops('csv')}>Export CSV</button>
               <button className="btn" onClick={() => exportStops('geojson')}>Export GeoJSON</button>
             </span>

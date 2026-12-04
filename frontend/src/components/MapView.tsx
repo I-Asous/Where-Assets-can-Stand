@@ -214,7 +214,8 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
       <div ref={el} style={{ position: 'absolute', inset: 0 }} />
       {hint && <div className="map-hint">{hint}</div>}
       {legend && (
-        <div className="map-legend" aria-label="Legend">
+        <details className="map-legend" open={!window.matchMedia('(max-width: 600px)').matches}>
+          <summary>Legend</summary>
           <div><span className="swatch" style={{ background: 'color-mix(in srgb, var(--cat-d) 40%, white)', borderColor: 'var(--cat-d)' }} />Exposure D zone</div>
           <div><span className="swatch" style={{ border: 0, borderTop: '3px dashed #000', height: 0 }} />Inland D/C line</div>
           {bcAvailable && layers.bc && <>
@@ -226,7 +227,7 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
           <div><span className="swatch round" style={{ background: 'var(--st-in)' }} />Stop in D</div>
           <div><span className="swatch round" style={{ background: 'var(--st-edge)' }} />Stop at edge</div>
           <div><span className="swatch round" style={{ background: 'var(--st-near)' }} />Stop near D</div>
-        </div>
+        </details>
       )}
     </div>
   );
