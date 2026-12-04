@@ -19,7 +19,7 @@ The repo now contains a working screening tool on top of the GIS layers:
 | Data pipeline | [`pipeline/`](pipeline/README.md) | Rebuilds the D zones, the bus stop overlay, the B/C bands and the building classification from source data                    |
 | Domain core   | `core/`                          | Exposure lookup for any point, plus the ASCE 7 wind-pressure check against each asset's rated capacity (`core/assets.yaml`) |
 | API           | `backend/`                       | FastAPI: point checks, batch CSV checks, map layers, stats and address search. Docs at `/docs`                              |
-| Web app       | `frontend/`                      | React + MapLibre: **Check**, **Batch**, **Explore** and **Method** pages                              |
+| Web app       | `frontend/`                      | React + MapLibre: **Check**, **Download**, **Map** and **About** pages                              |
 | Demo          | `demo/index.html`                | A single static page with the D zones and stops, no backend needed                                                            |
 
 ### Tech stack
