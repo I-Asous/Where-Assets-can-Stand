@@ -4,7 +4,7 @@ export default function MethodPage({ assets, meta }: { assets: Asset[]; meta: Me
   return (
     <div className="page">
       <div className="page-inner prose">
-        <h2 className="block">Method</h2>
+        <h2 className="block">About</h2>
 
         <h3>What this tool answers</h3>
         <p>
