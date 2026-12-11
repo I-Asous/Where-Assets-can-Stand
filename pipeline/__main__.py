@@ -1,7 +1,7 @@
 """Command-line entry point.
 
     python -m pipeline zones     [--publish]              rebuild D zones + D/C line from traced sources
-    python -m pipeline stops     [--refresh] [--publish]  GTFS -> stops overlay + counts (uses release zones)
+    python -m pipeline stops     [--refresh] [--publish]  GTFS -> all stops, stops overlay + counts (uses release zones)
     python -m pipeline bc        [--publish]              derive Exposure B/C/D zones (M5)
     python -m pipeline buildings [--refresh]              classify building footprints B/C/D (M5)
     python -m pipeline all       [--refresh] [--publish]
@@ -72,11 +72,14 @@ def run_stops(args) -> None:
             "gtfs_valid_from": validity["start"], "gtfs_valid_to": validity["end"],
             "built_at": time.strftime("%Y-%m-%dT%H:%M:%S")}
     meta_file = io.write_json(meta, out / "derived" / "stops_meta.json")
+    # Every GTFS stop, for the map's citywide background layer.
+    all_files = io.write_layer(all_stops[stops_mod.ALL_STOP_COLUMNS + ["geometry"]], out / "derived",
+                               "bus_stops_all", shapefile=False)
     log.info("stops: %d of %d GTFS stops in/near D: %s",
              len(res), len(all_stops), res.status.value_counts().to_dict())
     if args.publish:
         io.publish(files, out, config.RELEASE)
-        io.publish([meta_file] + dc_files, out / "derived", config.DERIVED)
+        io.publish([meta_file] + all_files + dc_files, out / "derived", config.DERIVED)
         log.info("published stops to %s", config.RELEASE)
 
 

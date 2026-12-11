@@ -47,6 +47,7 @@ export const api = {
   dcLine: () => request<FeatureCollection>('/api/dc-line'),
   bcZones: () => request<FeatureCollection>('/api/bc-zones'),
   stops: () => request<FeatureCollection>('/api/stops'),
+  allStops: () => request<FeatureCollection>('/api/stops/all'),
   buildings: (bbox: [number, number, number, number]) =>
     request<FeatureCollection>(`/api/buildings?${qs({ bbox: bbox.map((n) => n.toFixed(6)).join(',') })}`),
   statsBorough: () => request<BoroughStats[]>('/api/stats/borough'),

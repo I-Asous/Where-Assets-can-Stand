@@ -19,7 +19,7 @@ The repo now contains a working screening tool on top of the GIS layers:
 | Data pipeline | [`pipeline/`](pipeline/README.md) | Rebuilds the D zones, the bus stop overlay, the B/C bands and the building classification from source data                    |
 | Domain core   | `core/`                          | Exposure lookup for any point, plus the ASCE 7 wind-pressure check against each asset's rated capacity (`core/assets.yaml`) |
 | API           | `backend/`                       | FastAPI: point checks, batch CSV checks, map layers, stats and address search. Docs at `/docs`                              |
-| Web app       | `frontend/`                      | React + MapLibre: **Check**, **Download**, **Map** and **About** pages                              |
+| Web app       | `frontend/`                      | React + MapLibre: **Map**, **Explore**, **Download** and **About** pages                              |
 | Demo          | `demo/index.html`                | A single static page with the D zones and stops, no backend needed                                                            |
 
 ### Tech stack
@@ -100,7 +100,7 @@ The app runs from the committed layers in `exposure_d/data/` and `data/derived/`
 
 ```bash
 python -m pipeline zones           # D zones + D/C line from the traced shoreline
-python -m pipeline stops           # MTA GTFS → bus stop overlay + counts
+python -m pipeline stops           # MTA GTFS → all bus stops, D overlay + counts
 python -m pipeline bc              # B/C bands from borough boundaries
 python -m pipeline buildings       # classify ~1.08M building footprints (slow, ~160 MB output)
 ```

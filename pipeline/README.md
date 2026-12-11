@@ -5,7 +5,7 @@ Rebuilds the Exposure D deliverable (`exposure_d/data/`) and the app's derived l
 ```bash
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pipeline zones           # traced shorelines -> D zones + D/C line
-.venv/bin/python -m pipeline stops           # MTA GTFS -> stops overlay + counts
+.venv/bin/python -m pipeline stops           # MTA GTFS -> all stops, stops overlay + counts
 .venv/bin/python -m pipeline bc --publish    # Exposure B/C bands + shoreline (derived)
 .venv/bin/python -m pipeline buildings       # building footprints -> B/C/D per building (needs bc)
 .venv/bin/python -m pipeline all --refresh   # re-download everything
