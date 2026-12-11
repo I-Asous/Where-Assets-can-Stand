@@ -19,6 +19,7 @@ COUNTS_BORO = RELEASE / "counts" / "d_counts_by_borough.csv"
 DC_LINE_GEOJSON = DERIVED / "d_dc_line.geojson"
 BC_GEOJSON = DERIVED / "exposure_bc.geojson"
 STOPS_META = DERIVED / "stops_meta.json"
+ALL_STOPS_GEOJSON = DERIVED / "bus_stops_all.geojson"
 BUILDINGS_PARQUET = ROOT / "pipeline" / "outputs" / "buildings" / "buildings_exposure.parquet"
 
 DISCLAIMER = (
@@ -45,6 +46,16 @@ def zones() -> dict:
 @lru_cache(maxsize=1)
 def stops() -> dict:
     return _int_props(json.loads(STOPS_GEOJSON.read_text()), "d_id", "stop_id")
+
+
+@lru_cache(maxsize=1)
+def all_stops() -> dict | None:
+    if not ALL_STOPS_GEOJSON.exists():
+        return None
+    fc = _int_props(json.loads(ALL_STOPS_GEOJSON.read_text()), "stop_id")
+    fc.pop("name", None)
+    fc.pop("xy_coordinate_resolution", None)
+    return fc
 
 
 @lru_cache(maxsize=1)

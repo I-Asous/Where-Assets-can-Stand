@@ -13,10 +13,12 @@ export interface LayerState {
   dcLine: boolean;
   bc: boolean;
   buildings: boolean;
+  /** Every MTA bus stop citywide, drawn under the D-overlay stops. Fetched on first use. */
+  allStops: boolean;
   stops: Exclude<Status, 'outside'>[];
 }
 
-export const DEFAULT_LAYERS: LayerState = { zones: true, dcLine: true, bc: true, buildings: false, stops: ['in', 'edge', 'near'] };
+export const DEFAULT_LAYERS: LayerState = { zones: true, dcLine: true, bc: true, buildings: false, allStops: false, stops: ['in', 'edge', 'near'] };
 
 interface Props {
   layers?: LayerState;
@@ -43,6 +45,9 @@ let shared: Promise<{ zones: FeatureCollection; dcLine: FeatureCollection; stops
 const loadShared = () => (shared ??= Promise.all([api.zones(), api.dcLine(), api.stops()]).then(([zones, dcLine, stops]) => ({ zones, dcLine, stops })));
 let bcShared: Promise<FeatureCollection | null> | null = null;
 const loadBc = () => (bcShared ??= api.bcZones().catch(() => null));
+// ~13.5k points, ~0.3 MB gzipped: only fetched when the layer is first switched on.
+let allStopsShared: Promise<FeatureCollection> | null = null;
+const loadAllStops = () => (allStopsShared ??= api.allStops().catch((e) => { allStopsShared = null; throw e; }));
 
 const EMPTY: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
@@ -66,6 +71,7 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
   const clickRef = useRef(onMapClick);
   const [ready, setReady] = useState(false);
   const [bcAvailable, setBcAvailable] = useState(false);
+  const [allStopsStatus, setAllStopsStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   clickRef.current = onMapClick;
 
   // ---- create map once
@@ -98,6 +104,12 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
       map.addLayer({ id: 'buildings', type: 'fill', source: 'buildings', minzoom: BUILDINGS_MIN_ZOOM, layout: { visibility: 'none' },
         paint: { 'fill-color': ['match', ['get', 'category'], 'D', red, 'C', orange, grey], 'fill-opacity': 0.75, 'fill-outline-color': ink } });
 
+      map.addSource('stops-all', { type: 'geojson', data: EMPTY });
+      map.addLayer({ id: 'stops-all', type: 'circle', source: 'stops-all', layout: { visibility: 'none' }, paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 1.5, 13, 2.5, 16, 5],
+        'circle-color': css('--accent'),
+        'circle-stroke-color': '#fff', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 12, 0, 14, 1] } });
+
       map.addSource('stops', { type: 'geojson', data: stops });
       map.addLayer({ id: 'stops', type: 'circle', source: 'stops', paint: {
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 16, 8],
@@ -114,11 +126,14 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
         new maplibregl.Popup({ closeButton: true, maxWidth: '300px' }).setLngLat(lngLat).setHTML(html).addTo(map);
 
       map.on('click', (e) => {
-        const f = map.queryRenderedFeatures(e.point, { layers: ['stops', 'points', 'buildings'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0];
+        const f = map.queryRenderedFeatures(e.point, { layers: ['stops', 'stops-all', 'points', 'buildings'].filter((l) => map.getLayoutProperty(l, 'visibility') !== 'none') })[0];
         if (f?.layer.id === 'stops') {
           const p = f.properties as Record<string, string | number | null>;
           const dist = p.dist_to_d_edge_ft == null || p.dist_to_d_edge_ft === 'null' ? 'whole-island D' : `${Math.round(Number(p.dist_to_d_edge_ft))} ft`;
           popup(e.lngLat, `<h4>${p.stop_name}</h4>Stop ${p.stop_id} · ${p.boroname}<br>Routes: ${p.routes}<br>Status: <b>${String(p.status).toUpperCase()}</b> · D body ${p.d_id}<br>D/C line: ${dist}`);
+        } else if (f?.layer.id === 'stops-all') {
+          const p = f.properties as Record<string, string | number>;
+          popup(e.lngLat, `<h4>${p.stop_name}</h4>Stop ${p.stop_id}<br>Routes: ${p.routes || '—'}<br>Not in or near Exposure D`);
         } else if (f?.layer.id === 'points') {
           const p = f.properties as Record<string, string>;
           popup(e.lngLat, `<h4>${p.id || 'Asset'}</h4>${p.asset}<br>Exposure ${p.exposure} · <b>${p.result}</b>`);
@@ -128,7 +143,7 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
         }
         clickRef.current?.(e.lngLat.lng, e.lngLat.lat);
       });
-      for (const id of ['stops', 'points', 'buildings']) {
+      for (const id of ['stops', 'stops-all', 'points', 'buildings']) {
         map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'));
         map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''));
       }
@@ -153,8 +168,19 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
     map.setLayoutProperty('dcline', 'visibility', vis(layers.dcLine));
     map.setLayoutProperty('bc-fill', 'visibility', vis(layers.bc && bcAvailable));
     map.setLayoutProperty('buildings', 'visibility', vis(layers.buildings));
+    map.setLayoutProperty('stops-all', 'visibility', vis(layers.allStops));
     map.setFilter('stops', ['in', ['get', 'status'], ['literal', layers.stops]]);
   }, [layers, ready, bcAvailable]);
+
+  // ---- all bus stops: fetch once, the first time the layer is switched on
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready || !layers.allStops || allStopsStatus === 'ready' || allStopsStatus === 'loading') return;
+    setAllStopsStatus('loading');
+    loadAllStops()
+      .then((fc) => { (map.getSource('stops-all') as GeoJSONSource | undefined)?.setData(fc); setAllStopsStatus('ready'); })
+      .catch(() => setAllStopsStatus('error'));
+  }, [layers.allStops, ready, allStopsStatus]);
 
   // ---- buildings: fetch by bbox when zoomed in
   useEffect(() => {
@@ -227,6 +253,7 @@ export default function MapView({ layers = DEFAULT_LAYERS, marker, points, onMap
           <div><span className="swatch round" style={{ background: 'var(--st-in)' }} />Stop in D</div>
           <div><span className="swatch round" style={{ background: 'var(--st-edge)' }} />Stop at edge</div>
           <div><span className="swatch round" style={{ background: 'var(--st-near)' }} />Stop near D</div>
+          {layers.allStops && <div><span className="swatch round" style={{ background: 'var(--accent)' }} />Other bus stop{allStopsStatus === 'loading' ? ' · loading…' : allStopsStatus === 'error' ? ' · failed to load' : ''}</div>}
         </details>
       )}
     </div>

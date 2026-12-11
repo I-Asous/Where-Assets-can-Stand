@@ -8,19 +8,19 @@ import ExplorePage from './pages/ExplorePage';
 import MethodPage from './pages/MethodPage';
 
 const TABS = [
-  { id: 'check', label: 'Check' },
-  { id: 'download', label: 'Download' },
   { id: 'map', label: 'Map' },
+  { id: 'explore', label: 'Explore' },
+  { id: 'download', label: 'Download' },
   { id: 'about', label: 'About' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
 // Old tab addresses still open the right page.
-const ALIASES: Record<string, Tab> = { batch: 'download', explore: 'map', method: 'about' };
+const ALIASES: Record<string, Tab> = { check: 'map', batch: 'download', method: 'about' };
 
 const fromHash = (): Tab => {
   const h = window.location.hash.replace('#/', '').replace('#', '');
-  return (TABS.find((t) => t.id === h)?.id ?? ALIASES[h] ?? 'check') as Tab;
+  return (TABS.find((t) => t.id === h)?.id ?? ALIASES[h] ?? 'map') as Tab;
 };
 
 export default function App() {
@@ -61,9 +61,9 @@ export default function App() {
 
       <main>
         {err && <div className="error-box" style={{ margin: 16 }}>{err}</div>}
-        {tab === 'check' && <CheckPage assets={assets} meta={meta} />}
+        {tab === 'map' && <CheckPage assets={assets} meta={meta} />}
         {tab === 'download' && <BatchPage assets={assets} />}
-        {tab === 'map' && <ExplorePage />}
+        {tab === 'explore' && <ExplorePage />}
         {tab === 'about' && <MethodPage assets={assets} meta={meta} />}
       </main>
 

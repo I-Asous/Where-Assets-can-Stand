@@ -64,7 +64,7 @@ export default function CheckPage({ assets, meta }: { assets: Asset[]; meta: Met
     );
   };
 
-  const toggle = (k: 'zones' | 'dcLine' | 'bc' | 'buildings') => setLayers((l) => ({ ...l, [k]: !l[k] }));
+  const toggle = (k: 'zones' | 'dcLine' | 'bc' | 'buildings' | 'allStops') => setLayers((l) => ({ ...l, [k]: !l[k] }));
   const toggleStop = (s: 'in' | 'edge' | 'near') =>
     setLayers((l) => ({ ...l, stops: l.stops.includes(s) ? l.stops.filter((x) => x !== s) : [...l.stops, s] }));
 
@@ -103,6 +103,7 @@ export default function CheckPage({ assets, meta }: { assets: Asset[]; meta: Met
             <label className="check"><input type="checkbox" checked={layers.stops.includes('in')} onChange={() => toggleStop('in')} /><span className="swatch round" style={{ background: 'var(--st-in)' }} />Bus stops in D</label>
             <label className="check"><input type="checkbox" checked={layers.stops.includes('edge')} onChange={() => toggleStop('edge')} /><span className="swatch round" style={{ background: 'var(--st-edge)' }} />Bus stops at D edge</label>
             <label className="check"><input type="checkbox" checked={layers.stops.includes('near')} onChange={() => toggleStop('near')} /><span className="swatch round" style={{ background: 'var(--st-near)' }} />Bus stops near D</label>
+            <label className="check"><input type="checkbox" checked={layers.allStops} onChange={() => toggle('allStops')} /><span className="swatch round" style={{ background: 'var(--accent)' }} />All NYC bus stops{meta?.stops.gtfs_total_stops ? ` (${meta.stops.gtfs_total_stops.toLocaleString()})` : ''}</label>
           </div>
         </details>
       </aside>

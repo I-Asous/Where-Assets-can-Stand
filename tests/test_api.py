@@ -111,6 +111,12 @@ def test_layers():
     s = client.get("/api/stops", params=[("status", "edge"), ("borough", "Bronx")]).json()["features"]
     assert len(s) == 17 and all(f["properties"]["status"] == "edge" for f in s)
     assert len(client.get("/api/stops").json()["features"]) == 485
+    a = client.get("/api/stops/all", headers={"Accept-Encoding": "gzip"})
+    assert a.headers["content-type"].startswith("application/geo+json")
+    assert a.headers["content-encoding"] == "gzip"
+    feats = a.json()["features"]
+    assert len(feats) == 13465
+    assert {"stop_id", "stop_name", "routes"} <= set(feats[0]["properties"])
 
 
 def test_stats():

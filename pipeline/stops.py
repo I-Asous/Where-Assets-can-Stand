@@ -18,6 +18,7 @@ from core.geo import CRS_FT, CRS_WGS84, EDGE_FT
 
 STOP_COLUMNS = ["stop_id", "stop_name", "stop_lat", "stop_lon", "routes", "status", "d_id",
                 "boroname", "dist_to_d_edge_ft"]
+ALL_STOP_COLUMNS = ["stop_id", "stop_name", "routes"]
 
 
 def route_sort_key(route: str):

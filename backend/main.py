@@ -14,6 +14,7 @@ import httpx
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -35,6 +36,8 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
+# The layer endpoints return multi-MB GeoJSON (all bus stops is ~2.6 MB, ~0.3 MB gzipped).
+app.add_middleware(GZipMiddleware, minimum_size=1024)
 
 GEOSEARCH_URL = "https://geosearch.planninglabs.nyc/v2/search"
 USER_AGENT = "where-assets-can-stand/0.1"
@@ -259,6 +262,15 @@ def get_stops(status: Annotated[list[Literal["in", "edge", "near"]] | None, Quer
              if (not status or f["properties"]["status"] in status)
              and (not borough or f["properties"]["boroname"].lower() == borough.lower())]
     return JSONResponse({"type": "FeatureCollection", "features": feats}, media_type=GEOJSON)
+
+
+@app.get("/api/stops/all")
+def get_all_stops():
+    """Every MTA bus stop in the GTFS feeds (stop_id, stop_name, routes), for the map background."""
+    fc = data.all_stops()
+    if fc is None:
+        raise HTTPException(404, "All-stops layer not built yet: run `python -m pipeline stops --publish`")
+    return JSONResponse(fc, media_type=GEOJSON)
 
 
 @app.get("/api/stats/borough")
