@@ -1,0 +1,2 @@
+The files in exposure c are split into two files because of how work for exposure c is split up 
+no bus data would be included because we are using the public data 
